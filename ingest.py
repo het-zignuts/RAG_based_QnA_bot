@@ -2,6 +2,7 @@ from pathlib import Path
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 import re
+from vector_db import *
 
 def load_document(file_path: str) -> str:
     """
@@ -42,3 +43,9 @@ def normalize_text(text: str) -> str:
     text = re.sub(r"\s+", " ", text) # replace multiple spaces, tabs, etc. with single space.
     #trim trailing and leading whitespaces before returning as normalized text
     return text.strip()
+
+def ingest_pdf(file_pth: str):
+    txt=load_document(file_pth)
+    chunks=chunk_text(txt)
+    vectordb=create_vector_data_store(chunks, 'company_docs')
+    print("Embeddings created successfully...")
