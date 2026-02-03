@@ -1,20 +1,14 @@
 from langchain_core.prompts import PromptTemplate
+import os
+from pathlib import Path 
 
-PROMPT = PromptTemplate(
-    input_variables=["context", "question"],
-    template="""
-You are a QnA assistant for company policies.
+# Path to the reusable prompt template
+BASE_DIR=Path(__file__).resolve().parent
+file_pth=BASE_DIR/"prompt.txt"
 
-Rules:
-- Use ONLY the provided context.
-- Cite sources using [source:page]
+# extract the prompt text from the file
+with open(file_pth, "r") as file:
+    template=file.read()
 
-Context:
-{context}
-
-Question:
-{question}
-
-Answer:
-"""
-)
+# prpare the langchin template with "context" and "question" marked as the input variables
+PROMPT=PromptTemplate(input_variables=["context", "question"], template=template)
