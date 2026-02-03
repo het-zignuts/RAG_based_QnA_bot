@@ -1,7 +1,7 @@
 import streamlit as st
 import os
 from rag_chain import run_rag
-from ingestion import ingest_pdf
+from ingest import ingest_pdf
 
 st.set_page_config(page_title="RAG Q&A System", layout="centered")
 st.title("RAG Q&A System")
@@ -31,7 +31,7 @@ question=st.text_input("Enter your question:")
 
 if question:
     with st.spinner("Searching knowledge base..."):
-        answer=run_rag(question)
+        response=run_rag(question)
     st.subheader("Answer")
     st.write(response["answer"])
 
