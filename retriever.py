@@ -1,18 +1,25 @@
-from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_community.vectorstores import Chroma
-
-def get_retriever():
-    embeddings=HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
-    vectorstore = Chroma(
-        persist_directory="./chroma_db",
-        embedding_function=embeddings
-    )
-    retriever = vectorstore.as_retriever(
-        search_type="mmr",
+def retrieve_context(vector_db, question: str):
+    """
+    Retrieves the most relevant and similar chunks to the given query using MMR
+    """
+    retriever=vector_db.as_retriever(
+        search_type="mmr", # Using Maximal Margin Retrieval technique
         search_kwargs={
-            "k": 5,
-            "fetch_k": 15,
-            "lambda_mult": 0.7
+            "k": 4, # gives top 4 most relevant context chunks
+            "fetch_k": 20,  # out of 20 fetched chunks
+            "lambda_mult": 0.5  # a knob to adjust extent of similar chunks retrieved, more value, less similar retrieval
         }
     )
-    return retriever
+    # retrieve conytext chunks
+    docs=retriever.invoke(question)
+    if not docs:
+        return None
+    context_blocks=[]
+    i=1
+    for doc in docs:
+        context_blocks.append(
+            f"[Chunk-{i}:\n{doc.page_content}"
+        ) # gathering all the context blocks
+    i+=1
+    context="\n\n".join(context_blocks) # prepare the context string block to augment the query
+    return context # share the context as well as its source refrences
