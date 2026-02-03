@@ -1,10 +1,3 @@
-from langchain.document_loaders import PyPDFLoader
-from langchain.schema import Document
-import os
-from langchain_community.vectorstores import Chroma
-from langchain_huggingface import HuggingFaceEmbeddings
-from langchain.text_splitter import RecursiveCharacterTextSplitter
-
 from pathlib import Path
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -49,14 +42,3 @@ def normalize_text(text: str) -> str:
     text = re.sub(r"\s+", " ", text) # replace multiple spaces, tabs, etc. with single space.
     #trim trailing and leading whitespaces before returning as normalized text
     return text.strip()
-
-def create_vector_store(chunks):
-    embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
-    vector_db = Chroma.from_documents(chunks, embedding=embeddings, persist_directory="./chroma_db")
-    vector_db.persist()
-
-if __name__ == "__main__":
-    docs = load_documents()
-    chunks = chunk_documents(docs)
-    create_vector_store(chunks)
-    print("Ingestion successful...")
